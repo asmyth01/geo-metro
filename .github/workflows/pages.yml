@@ -1,0 +1,60 @@
+# GitHub Pages deploy. Runs on the public Sub repo, checks out private GeoMetro, then minifies and obfuscates dist.
+# This file has to be on asmyth01/Sub. The private repo checkout uses the PRIVATE_REPO_TOKEN secret.
+name: Deploy GitHub Pages
+
+on:
+  workflow_dispatch:
+  repository_dispatch:
+    types: [build-pages]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'asmyth01/Sub'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout private source
+        uses: actions/checkout@v4
+        with:
+          repository: asmyth01/GeoMetro
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          ref: main
+          path: source
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: source/package-lock.json
+      - run: npm ci
+        working-directory: source
+      - run: npm run build
+        working-directory: source
+        env:
+          TESTING_MODE: "false"
+      - name: Minify and obfuscate the production build
+        run: npm run harden-dist
+        working-directory: source
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: source/dist
+
+  deploy:
+    if: github.repository == 'asmyth01/Sub'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,5 +1,5 @@
-# GitHub Pages deploy. Runs on the public Sub repo, checks out private GeoMetro, then minifies and obfuscates dist.
-# This file has to be on asmyth01/Sub. The private repo checkout uses the PRIVATE_REPO_TOKEN secret.
+# GitHub Pages deploy. Runs on the public geo-metro repo, checks out private GeoMetro, then minifies and obfuscates dist.
+# This file has to be on asmyth01/geo-metro. The private repo checkout uses the PRIVATE_REPO_TOKEN secret.
 name: Deploy GitHub Pages
 
 on:
@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   build:
-    if: github.repository == 'asmyth01/Sub'
+    if: github.repository == 'asmyth01/geo-metro'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout private source
@@ -48,7 +48,7 @@ jobs:
           path: source/dist
 
   deploy:
-    if: github.repository == 'asmyth01/Sub'
+    if: github.repository == 'asmyth01/geo-metro'
     needs: build
     runs-on: ubuntu-latest
     environment:

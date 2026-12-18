@@ -1,4 +1,5 @@
 # GitHub Pages deploy. Runs on the public geo-metro repo, checks out private GeoMetro, then minifies and obfuscates dist.
+# VITE_MAPBOX_TOKEN is a repository secret on asmyth01/geo-metro. Vite bakes it into the build.
 # This file has to be on asmyth01/geo-metro. The private repo checkout uses the PRIVATE_REPO_TOKEN secret.
 name: Deploy GitHub Pages
 
@@ -40,6 +41,7 @@ jobs:
         working-directory: source
         env:
           TESTING_MODE: "false"
+          VITE_MAPBOX_TOKEN: ${{ secrets.VITE_MAPBOX_TOKEN }}
       - name: Minify and obfuscate the production build
         run: npm run harden-dist
         working-directory: source
